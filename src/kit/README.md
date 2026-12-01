@@ -14,4 +14,6 @@ Screens built from these parts (a mode's pages, dialogs, sample data) are not
 part of the kit: they live in the project that shows them.
 
 When otty's kit changes, compare each changed `.rs` file with its copy here
-and run `npm run generate` for the tokens and icons.
+and run `npm run generate` for the tokens and icons. A new component also
+gets an item in the gallery (`gallery/sections`, `npm run gallery`), next to
+the Rust gallery (`cargo run -p otty-ui-kit --example gallery`).

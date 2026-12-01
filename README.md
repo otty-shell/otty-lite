@@ -52,8 +52,21 @@ is reachable by its path under `src/`, extension included:
 ```sh
 npm install
 npm test          # node --test
-npm run check     # tsc
+npm run check     # tsc, the package and the gallery
 ```
+
+The gallery (`gallery/`, never shipped) shows every kit component and
+terminal state in OTTY Dark and OTTY Light, captioned with its Rust original:
+
+```sh
+npm run gallery         # Vite dev server
+npm run gallery:build   # static files in gallery/dist
+```
+
+Every component exported from `src/kit/index.ts` or `src/terminal/index.ts`
+gets an item there (`tests/gallery.test.mjs` checks it). See
+`gallery/README.md`; if the dev server logs `EMFILE` (no inotify instances
+left), run it with `GALLERY_POLLING=1`.
 
 To see a change in a consumer before tagging it, point the consumer at the
 checkout: `npm install ../otty-lite` there (a `file:` dependency, a symlink).

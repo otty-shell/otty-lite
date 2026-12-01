@@ -1,0 +1,102 @@
+/*
+ * Layout of the gallery items and of the sample window; not part of the kit.
+ * Colors come from the Kit Tokens of the theme scope each section is drawn in.
+ */
+@import "../src/kit/kit.css";
+@import "../src/terminal/terminal.css";
+
+/* One section of the gallery, drawn once per theme. */
+.otl-gallery-items { display: flex; flex-direction: column; gap: var(--space-6); }
+.otl-gallery-items--start { align-items: flex-start; }
+
+/* One item: what it shows above, the stage, the Rust original below. */
+.otl-gallery-item { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; min-width: 0; }
+.otl-gallery-item__title {
+  margin: 0;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+  font-weight: 500;
+  color: var(--text-body);
+}
+.otl-gallery-item__stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--line-width) solid var(--line);
+  border-radius: var(--radius-md);
+}
+.otl-gallery-item__stage--plain { padding: 0; gap: 0; width: fit-content; overflow: hidden; }
+.otl-gallery-item__rust {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--text-muted);
+}
+.otl-gallery-item__rust b { font-weight: 700; color: var(--text-body); }
+
+.otl-gallery-surface--panel { background: var(--surface-panel); }
+.otl-gallery-surface--canvas { background: var(--surface-canvas); }
+.otl-gallery-surface--chrome { background: var(--surface-chrome); }
+.otl-gallery-surface--terminal { background: var(--ansi-background); }
+
+.otl-gallery-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.otl-gallery-split { height: 61px; }
+.otl-gallery-split--grid { height: 160px; }
+.otl-gallery-split--divider { display: flex; align-items: stretch; height: 40px; gap: var(--space-4); }
+.otl-gallery-pane {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  background: var(--surface-canvas);
+}
+
+/* Icons and glyphs: a grid of named cells. */
+.otl-gallery-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--space-2); }
+.otl-gallery-icon {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  color: var(--text-body);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+}
+.otl-gallery-icon span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); }
+
+/* The sample window: a pane with a header over its body. */
+.otl-pane {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--surface-canvas);
+}
+.otl-pane-placeholder { flex: 1 1 0; min-height: 0; background: var(--surface-canvas); }
+.otl-gallery-window { width: 1200px; height: 720px; }
+
+/* Reference scenes: fixed frames the size of the iced reference pictures. */
+.otl-reference { display: flex; flex-direction: column; flex: none; overflow: hidden; }
+.otl-reference-controls { display: flex; flex-direction: column; gap: 16px; padding: 20px; }
+.otl-reference-controls__row { display: flex; align-items: center; gap: 12px; }
+
+/* Lite Terminal parts drawn on their own. */
+.otl-gallery-term-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 564px;
+  max-width: 100%;
+}
+.otl-gallery-term-stack .otl-gallery-term-line { position: relative; height: 22px; }
+.otl-gallery-term-box { position: relative; width: 564px; }
+
+/* Primitives: a Scrollbar filling its framed box. */
+.otl-gallery-scroll { height: 100%; }
