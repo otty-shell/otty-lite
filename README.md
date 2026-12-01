@@ -56,7 +56,10 @@ npm run check     # tsc, the package and the gallery
 ```
 
 The gallery (`gallery/`, never shipped) shows every kit component and
-terminal state in OTTY Dark and OTTY Light, captioned with its Rust original:
+terminal state in OTTY Dark and OTTY Light, captioned with its Rust original.
+Every push to `main` publishes it to
+[otty-shell.github.io/otty-lite](https://otty-shell.github.io/otty-lite/)
+(`.github/workflows/gallery.yml`, after the checks and tests pass).
 
 ```sh
 npm run gallery         # Vite dev server

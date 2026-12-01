@@ -4,7 +4,8 @@ A page for developing OTTY Lite: every kit component and terminal state in
 OTTY Dark and OTTY Light, each item captioned with its Rust original, to
 compare with `cargo run -p otty-ui-kit --example gallery` in the otty
 checkout. It is a small Vite + React app outside `src`, so the package never
-ships it.
+ships it. Every push to `main` publishes it to
+https://otty-shell.github.io/otty-lite/ (`.github/workflows/gallery.yml`).
 
 ```sh
 npm run gallery         # dev server
