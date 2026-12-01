@@ -1,0 +1,21 @@
+{
+  // Declarations of the plain ESM modules (JSDoc types), committed next to
+  // them as .d.mts, so a project that installs otty-lite types its imports:
+  // TypeScript reads no types from JavaScript inside node_modules.
+  // `npm run types` writes them; tests/types.test.mjs checks they are current.
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "allowJs": true,
+    "checkJs": true,
+    "strict": true,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "src",
+    "declarationDir": "src",
+    "skipLibCheck": true,
+    "types": []
+  },
+  "files": ["src/kit/layout.mjs", "src/terminal/sgr.mjs", "src/assets/fonts/subset.mjs"]
+}

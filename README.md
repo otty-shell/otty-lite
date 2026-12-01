@@ -13,7 +13,7 @@ here: the project that installs it compiles it with its own bundler.
 ## Install
 
 ```sh
-npm install github:otty-shell/otty-lite#v0.1.0
+npm install github:otty-shell/otty-lite#v0.1.1
 ```
 
 React 19 is a peer dependency. In Astro (or any Vite project), let Vite
@@ -67,6 +67,12 @@ Every component exported from `src/kit/index.ts` or `src/terminal/index.ts`
 gets an item there (`tests/gallery.test.mjs` checks it). See
 `gallery/README.md`; if the dev server logs `EMFILE` (no inotify instances
 left), run it with `GALLERY_POLLING=1`.
+
+The plain ESM modules (`*.mjs`, typed with JSDoc so `node --test` loads them
+without a build) carry their declarations next to them (`*.d.mts`):
+TypeScript reads no types from JavaScript inside a consumer's node_modules.
+After changing one, run `npm run types` (`tests/types.test.mjs` checks they
+are current).
 
 To see a change in a consumer before tagging it, point the consumer at the
 checkout: `npm install ../otty-lite` there (a `file:` dependency, a symlink).

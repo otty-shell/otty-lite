@@ -288,7 +288,8 @@ function foldedFindAll(text, needle) {
  * @returns {{ x: number, y: number }}
  */
 export function anchorPosition(cursor, area, menuWidth, menuHeight, margin) {
-  const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+  const clamp = (/** @type {number} */ value, /** @type {number} */ min, /** @type {number} */ max) =>
+    Math.min(Math.max(value, min), max);
   const cx = clamp(cursor.x, 0, area.width);
   const cy = clamp(cursor.y, 0, area.height);
 

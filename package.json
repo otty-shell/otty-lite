@@ -1,6 +1,6 @@
 {
   "name": "otty-lite",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "React copy of the OTTY UI kit, terminal widget and Scene player, for demos and prototypes.",
   "type": "module",
   "repository": {
@@ -20,6 +20,7 @@
   },
   "scripts": {
     "check": "tsc -p . && tsc -p gallery",
+    "types": "tsc -p tsconfig.types.json",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "gallery": "vite --config gallery/vite.config.mjs",
     "gallery:build": "vite build --config gallery/vite.config.mjs",
