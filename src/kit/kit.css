@@ -1,0 +1,2392 @@
+/*
+ * Lite Kit styles. Every number comes from the Rust widget named in the
+ * comment above its rule (crates/ui/kit/src/components/*.rs); colors and
+ * shared sizes are Kit Tokens from ../generated/tokens.css.
+ *
+ * iced draws text without an explicit line height at 1.3 times its size
+ * (`LineHeight::default()`), so such texts use `line-height: 1.3` here.
+ */
+@import "./base.css";
+
+/* kbd.rs: mono 10.5/14, padding 1 6, text-muted on surface-raised, radius-xs.
+   `text().font(fonts::MONO)` draws the Regular face. */
+.otl-kbd {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: var(--type-kbd-size);
+  line-height: var(--type-kbd-line-height);
+  font-weight: 400;
+  color: var(--text-muted);
+  background: var(--surface-raised);
+  border-radius: var(--radius-xs);
+  white-space: nowrap;
+}
+
+/* target_dot.rs: DOT (7px) round dot. */
+.otl-dot {
+  display: inline-block;
+  flex: none;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+}
+.otl-dot--local { background: var(--target-local); }
+.otl-dot--ssh { background: var(--target-ssh); }
+.otl-dot--prod { background: var(--target-prod); }
+.otl-dot--staging { background: var(--target-staging); }
+
+/* divider.rs: LINE (1px) rule in `line`. */
+.otl-divider {
+  flex: none;
+  background: var(--line);
+}
+.otl-divider--horizontal { width: 100%; height: var(--line-width); }
+.otl-divider--vertical { width: var(--line-width); align-self: stretch; }
+
+/* tooltip.rs: `bubble`, small text (`small_text`, 12/16) in text-body on
+   surface-overlay, padding 4 8 (SPACE_1, SPACE_3), radius-xs,
+   shadow-popover, at most TOOLTIP_MAX_WIDTH (360) wide with its padding, a
+   longer line wraps; Position::Bottom (`tooltip`) or Position::Top
+   (`tooltip_above`) with a SPACE_1 (4) gap, centred on the content. The
+   lines SPACE_1 apart; a group of rows after a 1px rule in text-faint
+   (`divider::horizontal_in`), its names at the left edge, its numbers
+   ending at the right edge, at least SPACE_3 (8) after the widest name. */
+.otl-tooltip-anchor {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+}
+.otl-tooltip {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 50%;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 360px;
+  transform: translateX(-50%);
+  padding: var(--space-1) var(--space-3);
+  font-family: var(--font-ui);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+  font-weight: 400;
+  color: var(--text-body);
+  text-align: left;
+  background: var(--surface-overlay);
+  border-radius: var(--radius-xs);
+  box-shadow: var(--shadow-popover);
+  white-space: normal;
+  pointer-events: none;
+}
+.otl-tooltip--above { top: auto; bottom: calc(100% + var(--space-1)); }
+.otl-tooltip__line { display: block; white-space: pre-line; }
+.otl-tooltip__rows {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  column-gap: var(--space-3);
+}
+.otl-tooltip__number { justify-self: end; }
+
+/* icon_button.rs: Medium 28 (control-md), Small 24 (control-sm), Tiny 14
+   (TINY_EDGE); icon ICON_SIZE 16 (Tiny TINY_ICON_SIZE 10) in the middle;
+   radius-sm. `icon_color`: text-muted / accent / status-error, hovered
+   text-strong / text-strong / text-danger. `button_style`: hovered or
+   pressed surface-raised, danger surface-danger-hover, none without
+   `hover_background`. Disabled: the idle icon at DISABLED_OPACITY
+   (`icon_opacity`), no hover. */
+.otl-icon-button {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+}
+.otl-icon-button--medium { width: var(--control-md); height: var(--control-md); }
+.otl-icon-button--small { width: var(--control-sm); height: var(--control-sm); }
+.otl-icon-button--tiny { width: 14px; height: 14px; }
+.otl-icon-button.otl-tone--accent { color: var(--accent); }
+.otl-icon-button.otl-tone--danger { color: var(--status-error); }
+.otl-icon-button.is-hovered { color: var(--text-strong); }
+.otl-icon-button.otl-tone--danger.is-hovered { color: var(--text-danger); }
+.otl-icon-button.has-hover-background { background: var(--surface-raised); }
+.otl-icon-button.otl-tone--danger.has-hover-background { background: var(--surface-danger-hover); }
+.otl-icon-button.is-disabled .otl-icon-button__icon { opacity: var(--disabled-opacity); }
+/* `badge_view`: BADGE_HEIGHT (14) pill, BADGE_TEXT_SIZE (9.5) UI_SEMIBOLD
+   count in on-accent on status-error, padding 0 BADGE_PADDING_X (3.5),
+   radius 7, in the top right corner of the button. */
+.otl-icon-button__badge {
+  position: absolute;
+  top: 0;
+  right: 0;
+  box-sizing: border-box;
+  height: 14px;
+  padding: 0 3.5px;
+  white-space: nowrap;
+  font-family: var(--font-ui);
+  font-size: 9.5px;
+  line-height: 14px;
+  font-weight: 600;
+  color: var(--on-accent);
+  background: var(--status-error);
+  border-radius: 7px;
+}
+
+/* chip.rs: HEIGHT (control-sm, 24) high, padding 0 PADDING_X (space-3, 8),
+   parts SPACE_2 (6) apart, small (12/16) UI or mono text, label text-body,
+   note text-muted, surface-raised, radius-sm; cut at its edge, never
+   wrapped. The clear cross (`on_clear`) is a Small IconButton without hover
+   background. */
+.otl-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  height: var(--control-sm);
+  padding: 0 var(--space-3);
+  overflow: hidden;
+  font-family: var(--font-ui);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+  font-weight: 400;
+  white-space: nowrap;
+  background: var(--surface-raised);
+  border-radius: var(--radius-sm);
+}
+.otl-chip__label { color: var(--text-body); }
+.otl-chip__label.is-mono { font-family: var(--font-mono); }
+.otl-chip__note { color: var(--text-muted); }
+/* `wrapped_chip` (`wrap_within`): at most the given width, the label a
+   WrappedText (line height 1.3) padded (HEIGHT - 16) / 2 = 4 above and
+   below, so one line is as high as the chip; more lines grow it. The cross
+   stays in the middle of the height. */
+.otl-chip--wrapped { height: auto; white-space: normal; }
+.otl-chip__wrapped-label { display: block; min-width: 0; padding: 4px 0; }
+.otl-chip--wrapped .otl-chip__label { line-height: 1.3; }
+
+/* icon_chip.rs: a button, padding 6 10 (`PADDING`) around a 20px (body
+   line height) name, so 32 high; iced draws the 1px `line` border inside
+   that, so here the padding is 5 9 plus the border. Icon and name GAP
+   (SPACE_3, 8) apart, body (13) UI name in text-strong, radius-md,
+   surface-hover while hovered or pressed. `icon_chips`: GAP apart, wrapping
+   a whole chip onto the next line, GAP below. */
+.otl-icon-chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  padding: 5px 9px;
+  font-family: var(--font-ui);
+  color: var(--text-strong);
+  border: var(--line-width) solid var(--line);
+  border-radius: var(--radius-md);
+}
+.otl-icon-chip.is-hovered { background: var(--surface-hover); }
+.otl-icon-chip__name {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: var(--type-body-line-height);
+}
+.otl-icon-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+/* letter_icon.rs: the first letter in UI_SEMIBOLD at LETTER_SHARE (0.62)
+   of the edge (size set inline), centred in the square; a 1px (`LINE`)
+   `line` border inside the edge, radius-xs. */
+.otl-letter-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  line-height: 1.3;
+  border: var(--line-width) solid var(--line);
+  border-radius: var(--radius-xs);
+}
+
+/* small_text.rs: the `small` style, 12/16, UI font (weight set inline). */
+.otl-small-text {
+  display: block;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+}
+
+/* body_text.rs: the `body` style, 13/20, UI font (weight set inline). */
+.otl-body-text {
+  display: block;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+}
+
+/* ellipsis_text.rs: one line (`Wrapping::None`) at LineHeight::default()
+   (1.3), filling its width and ending with "…"; shrunk (`shrink`, `link`)
+   it is as wide as the shown text. Size, font and color are set inline. */
+.otl-ellipsis-text {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  line-height: 1.3;
+  white-space: pre;
+  text-overflow: ellipsis;
+}
+.otl-ellipsis-text.is-shrunk { flex: 0 1 auto; width: auto; }
+
+/* surface.rs: fills its parent, clips, paints the surface (`Surface`) with
+   text-body. */
+.otl-surface {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: var(--text-body);
+}
+.otl-surface--chrome { background: var(--surface-chrome); }
+.otl-surface--panel { background: var(--surface-panel); }
+.otl-surface--canvas { background: var(--surface-canvas); }
+
+/* scrollbar.rs: bars WIDTH (4) wide, margin 0, scroller as wide, on the
+   right and the bottom edge over the content; no rail background, square;
+   the scroller scrollbar-idle, text-faint while hovered or dragged. With
+   both bars each stops short of the other. */
+.otl-scrollbar {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.otl-scrollbar__rail { position: absolute; z-index: 1; }
+.otl-scrollbar__rail--vertical { top: 0; right: 0; bottom: 0; width: 4px; }
+.otl-scrollbar__rail--horizontal { right: 0; bottom: 0; left: 0; height: 4px; }
+.otl-scrollbar__rail--vertical.is-short { bottom: 4px; }
+.otl-scrollbar__rail--horizontal.is-short { right: 4px; }
+.otl-scrollbar__scroller { position: absolute; background: var(--scrollbar-idle); }
+.otl-scrollbar__rail--vertical .otl-scrollbar__scroller { right: 0; left: 0; }
+.otl-scrollbar__rail--horizontal .otl-scrollbar__scroller { top: 0; bottom: 0; }
+.otl-scrollbar__scroller.is-hovered { background: var(--text-faint); }
+
+/* title_search.rs: TITLE_SEARCH_WIDTH x TITLE_SEARCH_HEIGHT (480x26),
+   padding 0 10, gap 10, 13px search icon, 12.5px title, surface-overlay
+   with a 1px `line` border, radius-sm; hovered: surface-hover, text-body. */
+.otl-title-search {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 10px;
+  width: var(--title-search-width);
+  min-width: 0;
+  height: var(--title-search-height);
+  padding: 0 10px;
+  color: var(--text-muted);
+  background: var(--surface-overlay);
+  border: var(--line-width) solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.otl-title-search.is-hovered {
+  color: var(--text-body);
+  background: var(--surface-hover);
+}
+.otl-title-search__icon { color: var(--text-muted); }
+.otl-title-search__title {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* mode_switcher.rs: group on surface-raised, padding 3 (GROUP_PADDING),
+   radius-md; tabs MODE_TAB_WIDTH x MODE_TAB_HEIGHT (30x26), radius-sm,
+   16px icon (ICON_SIZE). `tab_icon_color` and `tab_button_style`: idle
+   text-muted, no background; active accent on surface-hover; the open "⋯"
+   text-strong on surface-hover; hovered icon text-strong. The group is as
+   wide as its tabs and no wider than its row. */
+.otl-mode-switcher {
+  display: inline-flex;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  padding: 3px;
+  background: var(--surface-raised);
+  border-radius: var(--radius-md);
+}
+/* mode_dock.rs: the tabs TAB_GAP (2) apart in a row that scrolls sideways
+   (`--mode-dock-offset`, set by ModeSwitcher) and ends in a free space as
+   wide as a tab; "⋯" at the right end over a cover of the group color as
+   wide as it and its gap; a FADE_WIDTH (12, space-4) fade into the group
+   color at each cut edge (`cut_edges`: tabs past the left edge, or under
+   "⋯" or past the right edge). `100%` is the width of the dock. */
+.otl-mode-dock {
+  position: relative;
+  flex: 0 1 auto;
+  width: var(--mode-dock-content);
+  min-width: 0;
+  max-width: 100%;
+  height: var(--mode-tab-height);
+}
+.otl-mode-dock__view { width: 100%; height: 100%; overflow: hidden; }
+.otl-mode-dock__tabs {
+  display: flex;
+  gap: 2px;
+  width: max-content;
+  margin-left: calc(-1 * var(--mode-dock-offset));
+}
+.otl-mode-dock__room { flex: none; width: var(--mode-tab-width); }
+.otl-mode-dock__fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+.otl-mode-dock__fade--left {
+  left: 0;
+  width: clamp(0px, var(--mode-dock-offset) * 1000, var(--space-4));
+  background: linear-gradient(to right, var(--surface-raised), transparent);
+}
+.otl-mode-dock__fade--right {
+  right: var(--mode-dock-covered);
+  width: clamp(0px, (var(--mode-dock-content) - 100% - var(--mode-dock-offset)) * 1000, var(--space-4));
+  background: linear-gradient(to right, transparent, var(--surface-raised));
+}
+.otl-mode-dock__more {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  padding-left: 2px;
+  background: var(--surface-raised);
+}
+.otl-mode-dock__hint { position: absolute; top: 0; }
+.otl-mode-dock__hint-box { display: block; width: var(--mode-tab-width); height: var(--mode-tab-height); }
+.otl-mode-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--mode-tab-width);
+  height: var(--mode-tab-height);
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+}
+.otl-mode-tab--active { color: var(--accent); background: var(--surface-hover); }
+.otl-mode-tab--menu-open { color: var(--text-strong); background: var(--surface-hover); }
+.otl-mode-tab.is-hovered { color: var(--text-strong); }
+/* A temporary tab: 1px `line` border drawn inside the tab. */
+.otl-mode-tab.is-temporary { box-shadow: inset 0 0 0 var(--line-width) var(--line); }
+
+/* split_button.rs: Small accent IconButton and a SPLIT_CHEVRON x control-sm
+   (18x24) chevron with an 11px caret; the frame is surface-raised while the
+   menu is open. */
+.otl-split-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  border-radius: var(--radius-sm);
+}
+.otl-split-button.is-menu-open { background: var(--surface-raised); }
+.otl-split-button__chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--split-chevron);
+  height: var(--control-sm);
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+}
+.otl-split-button__chevron.is-hovered { color: var(--text-strong); background: var(--surface-raised); }
+.otl-split-button__chevron.is-disabled svg { opacity: var(--disabled-opacity); }
+
+/* panel_section.rs: padding space-3 (8); header ROW (30) high, padding
+   0 4 0 6, gap 6; 11px caret; heading 14 semibold text-strong; caption note
+   at the right; the body BODY_GAP (1px) under the header. */
+.otl-panel-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: var(--space-3);
+}
+.otl-panel-section.is-grow { flex: 1 1 0; min-height: 0; overflow: hidden; }
+.otl-panel-section__header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--row);
+  padding: 0 var(--space-1) 0 var(--space-2);
+}
+.otl-panel-section__toggle {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  height: var(--row);
+}
+.otl-panel-section__caret { color: var(--text-muted); }
+.otl-panel-section__title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--type-heading-size);
+  line-height: 1.3;
+  font-weight: var(--type-heading-weight);
+  color: var(--text-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.otl-panel-section__note {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--type-caption-size);
+  line-height: 1.3;
+  color: var(--text-muted);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.otl-panel-section__body { display: flex; flex-direction: column; min-width: 0; }
+.otl-panel-section.is-grow .otl-panel-section__body { flex: 1 1 0; min-height: 0; overflow: hidden; }
+
+/* session_group.rs: GROUP (28) high, padding 0 8, gap 8, name 12.5 muted,
+   caption note at the right. */
+.otl-session-group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--group);
+  padding: 0 var(--space-3);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.otl-session-group__name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+}
+.otl-session-group__note {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--type-caption-size);
+  line-height: 1.3;
+  text-align: right;
+  text-overflow: ellipsis;
+}
+
+/* session_row.rs: ROW (30) high, padding left SESSION_INDENT (23), right
+   PADDING_RIGHT (8) (control-sm + GAP with a close cross), GAP (8),
+   radius-sm; hovered surface-raised, selected surface-selected and
+   text-strong. The body title keeps its room first, then the caption state
+   word (it gives way before the title); the mono caption folder in between
+   takes what is left. Without a folder the state word follows the title.
+   The cross (a Small IconButton) stands over the kept room at the right. */
+.otl-session-row {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--row);
+  padding: 0 var(--space-3) 0 var(--session-indent);
+  color: var(--text-body);
+  white-space: nowrap;
+  border-radius: var(--radius-sm);
+}
+.otl-session-row.is-closable { padding-right: calc(var(--control-sm) + var(--space-3)); }
+.otl-session-row.is-hovered { background: var(--surface-raised); }
+.otl-session-row.is-selected { color: var(--text-strong); background: var(--surface-selected); }
+.otl-session-row__title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--type-body-size);
+  line-height: 1.3;
+  text-overflow: ellipsis;
+}
+.otl-session-row__folder {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-size);
+  line-height: 1.3;
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+}
+.otl-session-row__state {
+  flex: 0 1000 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--type-caption-size);
+  line-height: 1.3;
+  text-overflow: ellipsis;
+}
+.otl-session-row__close {
+  position: absolute;
+  top: calc((var(--row) - var(--control-sm)) / 2);
+  right: 0;
+  display: flex;
+}
+.otl-session-tone--muted { color: var(--text-muted); }
+.otl-session-tone--waiting { color: var(--status-warn); }
+.otl-session-tone--done { color: var(--status-ok); }
+.otl-session-tone--failed { color: var(--status-error); }
+
+/* tree_row.rs: ROW (30) high, padding 0 8 (PADDING_X), depth x
+   TREE_INDENT, marks MARK_WIDTH (14) wide GAP (7) apart: caret 12
+   (CARET_SIZE) centred, icon or letter 14, dot at the column's right edge;
+   radius-sm; hovered surface-raised, selected surface-selected, drop target
+   accent with an on-accent label. The body label and the tag GAP after it;
+   the caption note NOTE_GAP (8) after them: right-aligned and giving way
+   first down to its "…" (0.791em in Noto Sans), or, with `keep_note`, whole
+   at the right while the label gives way. */
+.otl-tree-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: var(--row);
+  padding: 0 var(--space-3);
+  color: var(--text-body);
+  white-space: nowrap;
+  border-radius: var(--radius-sm);
+}
+.otl-tree-row.is-hovered { background: var(--surface-raised); }
+.otl-tree-row.is-selected { color: var(--text-strong); background: var(--surface-selected); }
+.otl-tree-row.is-drop-target { color: var(--on-accent); background: var(--accent); }
+.otl-tree-row__indent { flex: none; }
+.otl-tree-row__content {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  height: 100%;
+}
+.otl-tree-row__mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  width: 14px;
+  color: var(--text-muted);
+}
+.otl-tree-row__mark--caret { justify-content: center; }
+.otl-tree-row__mark--dot { justify-content: flex-end; }
+.otl-tree-row__body {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  min-width: 0;
+  height: 100%;
+}
+.otl-tree-row__named {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+.otl-tree-row.keeps-note .otl-tree-row__named { flex: 1 1 0; }
+.otl-tree-row__label {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--type-body-size);
+  line-height: 1.3;
+  text-overflow: ellipsis;
+}
+.otl-tree-row__tag { display: flex; flex: none; margin-left: 7px; }
+.otl-tree-row__note {
+  flex: 1 1 0;
+  min-width: 0.791em;
+  margin-left: var(--space-3);
+  overflow: hidden;
+  font-size: var(--type-caption-size);
+  line-height: 1.3;
+  text-align: right;
+  text-overflow: ellipsis;
+}
+.otl-tree-row.keeps-note .otl-tree-row__note { flex: none; }
+/* `whole_label`: the tooltip is centred under the whole row. */
+.otl-tree-row-tip { display: flex; }
+.otl-tree-row-tip > .otl-tooltip-anchor { flex: 1 1 auto; min-width: 0; }
+.otl-tree-row-tip .otl-tree-row { flex: 1 1 auto; min-width: 0; }
+
+/* pane_header.rs: PANE_HEADER (30) high, padding 0 12 (space-4), gap 8,
+   small text; surface-header and text-strong program when focused, else
+   surface-canvas and text-muted; the texts are cut, not ellipsized. */
+.otl-pane-header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  height: var(--pane-header);
+  padding: 0 var(--space-4);
+  overflow: hidden;
+  background: var(--surface-canvas);
+}
+.otl-pane-header.is-focused { background: var(--surface-header); }
+.otl-pane-header__texts {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+  white-space: nowrap;
+}
+.otl-pane-header__program { color: var(--text-muted); }
+.otl-pane-header.is-focused .otl-pane-header__program { color: var(--text-strong); }
+.otl-pane-header__folder { font-family: var(--font-mono); color: var(--text-muted); }
+
+/* status_bar.rs: STATUSBAR (24) high, padding 0 12 (PADDING_X, space-4),
+   items STATUS_GAP (18) apart, caption text (11.5/16); a dot and its name,
+   a text and its keys, DOT_GAP (6, space-2) apart; a button is
+   STATUS_BUTTON (20) high, padding 0 8 (BUTTON_PADDING_X), text-strong on
+   surface-overlay, surface-hover under the pointer, radius-xs.
+   `left_that_fit`: the left items that do not fit, STATUS_GAP before the
+   right ones, are left out whole; here they wrap onto a hidden line. */
+.otl-status-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--status-gap);
+  height: var(--statusbar);
+  padding: 0 var(--space-4);
+  overflow: hidden;
+  white-space: nowrap;
+  background: var(--surface-chrome);
+}
+.otl-status-bar__group {
+  display: flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  gap: var(--statusbar) var(--status-gap);
+  min-width: 0;
+  height: var(--statusbar);
+  overflow: hidden;
+}
+.otl-status-bar__group--right { flex: none; flex-wrap: nowrap; justify-content: flex-end; }
+.otl-status-bar__group > .otl-status-item { min-height: var(--statusbar); }
+.otl-status-bar__group > .otl-status-button { min-height: 0; }
+.otl-caption {
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line-height);
+  color: var(--text-muted);
+}
+.otl-caption.is-mono { font-family: var(--font-mono); }
+.otl-status-item { display: inline-flex; flex: none; align-items: center; gap: var(--space-2); }
+.otl-status-item--target.is-plain .otl-caption,
+.otl-status-item--keys > .otl-caption { color: var(--text-body); }
+.otl-status-button {
+  height: var(--status-button);
+  padding: 0 var(--space-3);
+  background: var(--surface-overlay);
+  border-radius: var(--radius-xs);
+}
+.otl-status-button .otl-caption { color: var(--text-strong); }
+.otl-status-button.is-hovered { background: var(--surface-hover); }
+
+/* menu.rs: MENU_WIDTH 240, MENU_PADDING 5, `surface_style` (surface-overlay,
+   radius-md, shadow-popover); items ROW (30), padding 0 10
+   (ITEM_PADDING_X), gap 8, 12.5px (ITEM_TEXT_SIZE) text-body, radius-xs;
+   `item_style_with`: lit (hovered or active) surface-hover and text-strong,
+   a danger item text-danger on surface-danger-hover, a disabled label
+   `faded`; separator 1px (SEPARATOR_LINE) with margin 4 2; heading 12px
+   (HEADING_TEXT_SIZE) text-muted, padding 6 10 4. */
+.otl-menu {
+  display: flex;
+  flex-direction: column;
+  padding: 5px;
+  font-family: var(--font-ui);
+  background: var(--surface-overlay);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
+}
+.otl-menu__item {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--row);
+  padding: 0 10px;
+  color: var(--text-body);
+  white-space: nowrap;
+  border-radius: var(--radius-xs);
+}
+.otl-menu__item.is-lit { color: var(--text-strong); background: var(--surface-hover); }
+.otl-menu__item.is-danger { color: var(--text-danger); }
+.otl-menu__item.is-danger.is-lit { background: var(--surface-danger-hover); }
+.otl-menu__item.is-disabled .otl-menu__label { opacity: var(--disabled-opacity); }
+.otl-menu__label {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+}
+.otl-menu__separator {
+  flex: none;
+  height: var(--line-width);
+  margin: 4px 2px;
+  background: var(--line);
+}
+.otl-menu__heading {
+  padding: 6px 10px 4px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+
+/* context_menu.rs: a layer as large as its area; the Menu at
+   `anchor_position`, MARGIN (6, space-2) from the pointer and the edges. */
+.otl-context-menu { position: relative; pointer-events: none; }
+.otl-context-menu__menu { position: absolute; pointer-events: auto; }
+
+/* mode_menu.rs: MODE_MENU (300) wide, MENU_PADDING (5), the Menu surface.
+   Section label and note 12px (LABEL_TEXT_SIZE) text-muted, padding 6 10 4;
+   hint 12.5px text-muted, padding 6 10 (space-2), wraps. A row: the name
+   button ROW (30) high, padding 0 6 0 8 (ROW_PADDING_RIGHT, _LEFT), the
+   menu item look (`item_style`), ROW_GAP (10) between the tile, the 12.5px
+   name and the key hint; then SPACE_1 (4) and a control-sm (24) pin toggle,
+   ROW_PADDING_RIGHT (6) from the edge. The tile: MODE_ICON_TILE (22),
+   surface-raised, radius 5 (TILE_RADIUS), a 13px (TILE_ICON_SIZE)
+   text-muted icon. The pin: 14px (PIN_ICON_SIZE), accent when pinned,
+   text-faint when not (`pin_color`), text-strong on surface-raised under the
+   pointer, radius-xs; disabled at DISABLED_OPACITY and never lit. */
+.otl-mode-menu {
+  display: flex;
+  flex-direction: column;
+  width: var(--mode-menu);
+  padding: 5px;
+  font-family: var(--font-ui);
+  background: var(--surface-overlay);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
+}
+.otl-mode-menu__section { display: flex; flex-direction: column; }
+.otl-mode-menu__label {
+  display: flex;
+  padding: 6px 10px 4px;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.otl-mode-menu__label-text { flex: 1 1 0; min-width: 0; overflow: hidden; }
+.otl-mode-menu__hint {
+  padding: var(--space-2) 10px;
+  font-size: var(--type-label-size);
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+.otl-mode-menu__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-right: 6px;
+}
+.otl-mode-menu__name {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: var(--row);
+  padding: 0 6px 0 8px;
+  color: var(--text-body);
+  white-space: nowrap;
+  border-radius: var(--radius-xs);
+}
+.otl-mode-menu__name.is-lit { color: var(--text-strong); background: var(--surface-hover); }
+.otl-mode-menu__tile {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--mode-icon-tile);
+  height: var(--mode-icon-tile);
+  color: var(--text-muted);
+  background: var(--surface-raised);
+  border-radius: 5px;
+}
+.otl-mode-menu__text {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--type-label-size);
+  line-height: 1.3;
+}
+.otl-mode-menu__pin,
+.otl-mode-menu__pin-blank {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  border-radius: var(--radius-xs);
+}
+.otl-mode-menu__pin.is-pinned { color: var(--accent); }
+.otl-mode-menu__pin.is-unpinned { color: var(--text-faint); }
+.otl-mode-menu__pin.is-hovered { color: var(--text-strong); background: var(--surface-raised); }
+.otl-mode-menu__pin.is-disabled svg { opacity: var(--disabled-opacity); }
+
+/* notification_list.rs: LIST_WIDTH (360), LIST_PADDING (5), the Menu
+   surface. Header padding 0 4 4 10 (ROW_PADDING_RIGHT, space-1,
+   ITEM_PADDING_X): the title 13px (TITLE_SIZE) semibold text-strong, a
+   Small IconButton. Empty text 12.5px text-muted, padding 8 10, wraps. Rows
+   scroll past LIST_MAX_HEIGHT (420). A row: padding 6 4 6 10, radius-xs,
+   surface-hover under the pointer (`row_style`); the 14px (ICON_SIZE) icon
+   in status-error or status-ok (`NoticeTone::icon_color`), ROW_GAP (10)
+   before the 12.5px text-body text that wraps and the 12px (AGE_SIZE)
+   text-muted age 2px under it; the cross 4 (space-1) after them. */
+.otl-notification-list {
+  display: flex;
+  flex-direction: column;
+  width: 360px;
+  padding: 5px;
+  font-family: var(--font-ui);
+  background: var(--surface-overlay);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
+}
+.otl-notification-list__header {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-1) var(--space-1) 10px;
+}
+.otl-notification-list__title {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: var(--text-strong);
+  white-space: nowrap;
+}
+.otl-notification-list__empty {
+  padding: var(--space-3) 10px;
+  font-size: var(--type-label-size);
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+.otl-notification-list__rows {
+  display: flex;
+  flex-direction: column;
+  max-height: 420px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-idle) transparent;
+}
+.otl-notification-list__row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-1) var(--space-2) 10px;
+  border-radius: var(--radius-xs);
+}
+.otl-notification-list__row.is-hovered { background: var(--surface-hover); }
+.otl-notification-list__row.opens { cursor: pointer; }
+.otl-notification-list__icon { display: flex; flex: none; margin-right: 6px; }
+.otl-notification-list__icon.is-error { color: var(--status-error); }
+.otl-notification-list__icon.is-success { color: var(--status-ok); }
+.otl-notification-list__words {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1.3;
+}
+.otl-notification-list__text {
+  font-size: var(--type-label-size);
+  color: var(--text-body);
+  overflow-wrap: anywhere;
+}
+.otl-notification-list__age { font-size: 12px; color: var(--text-muted); }
+
+/* panel_height.rs: `PanelStack`, the sections one under the other with a
+   1px `line` rule between each two; each but the last cut at its share of
+   the height (`share_panel_height`, worked out in CSS by PanelStack), the
+   last taking all the height left. */
+.otl-panel-stack {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+.otl-panel-stack__slot {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.otl-panel-stack__slot--last { flex: 1 1 0; }
+
+/* screen_area.rs: one scroller for a screen of the main area, both ways
+   (`filling_height`: sideways only); the screen at least SCREEN_MIN (592)
+   wide and as high as the room, a smaller one centred both ways; the kit's
+   thin bars. */
+.otl-screen-area {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-idle) transparent;
+}
+.otl-screen-area.is-filling-height { overflow-y: hidden; }
+.otl-screen-area__room {
+  display: flex;
+  flex: 1 0 auto;
+  min-width: var(--screen-min);
+}
+.otl-screen-area.is-filling-height .otl-screen-area__room { flex: 1 1 0; min-height: 0; }
+.otl-screen-area__room > * { margin: auto; }
+
+/* split.rs and the terminal pane grid (pane_grid.rs paints the grid `line`):
+   panes LINE (1px) apart on a `line` background, so the gaps show as
+   rules. `grab_zone`: the line and SPLIT_GRAB (4) right of it or below it
+   take the pointer, with a resize cursor. */
+.otl-split {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: var(--line);
+}
+.otl-split--vertical { flex-direction: row; }
+.otl-split--horizontal { flex-direction: column; }
+.otl-split__line { position: relative; flex: none; }
+.otl-split--vertical > .otl-split__line { width: var(--line-width); }
+.otl-split--horizontal > .otl-split__line { height: var(--line-width); }
+.otl-split__line::after { position: absolute; z-index: 1; content: ""; }
+.otl-split--vertical > .otl-split__line::after {
+  inset: 0 calc(-1 * var(--split-grab)) 0 0;
+  cursor: col-resize;
+}
+.otl-split--horizontal > .otl-split__line::after {
+  inset: 0 0 calc(-1 * var(--split-grab)) 0;
+  cursor: row-resize;
+}
+.otl-split__pane {
+  display: flex;
+  flex-direction: column;
+  flex-basis: 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.otl-split__pane > * { flex: 1 1 auto; min-height: 0; }
+
+/* The window (crates/app/otty/src/view.rs, frame/title_bar/view.rs). */
+.otl-window {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--surface-canvas);
+}
+/* Title bar: TITLEBAR (38) on surface-chrome, padding 0 6 (space-2), items
+   4 (space-1) apart, the search centered in the room left. */
+.otl-title-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--titlebar);
+  padding: 0 var(--space-2);
+  color: var(--text-body);
+  background: var(--surface-chrome);
+}
+.otl-title-bar__center { display: flex; flex: 1 1 0; justify-content: center; min-width: 0; }
+.otl-title-bar__controls { display: flex; flex: none; align-items: center; gap: var(--space-1); }
+.otl-title-bar__gap { flex: none; width: var(--space-2); }
+/* The panels (frame/sidebar/view/panels.rs): a pane grid with LINE (1)
+   spacing. The gap shows the window background (surface-canvas);
+   `ResizableGrid` draws the split in `line` while the pointer is on it or
+   its SPLIT_GRAB (4) zone to the right. */
+.otl-window__panels { position: relative; display: flex; flex: 1 1 0; min-height: 0; }
+.otl-window__split { position: relative; flex: none; width: var(--line-width); }
+.otl-window__split::after {
+  position: absolute;
+  inset: 0 calc(-1 * var(--split-grab)) 0 0;
+  z-index: 1;
+  content: "";
+  cursor: col-resize;
+}
+.otl-window__split:hover { background: var(--line); }
+.otl-window__side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-body);
+  background: var(--surface-panel);
+}
+/* The mode switcher row: padding 8 8 4 8 (features/modes/.../mode_switcher.rs). */
+.otl-window__switcher { flex: none; padding: var(--space-3) var(--space-3) var(--space-1); }
+.otl-window__left { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; overflow: hidden; }
+.otl-window__main {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--surface-canvas);
+}
+/* The layers over the main area of the app (`over_main_area`): the whole
+   width between the title bar line and the status bar, in the order of
+   view.rs. The modes menu MENU_TOP (42) down and MENU_LEFT (8) in; the
+   notifications list LIST_TOP (4, space-1) down and LIST_RIGHT (8, space-3)
+   in from the right. */
+.otl-window__overlay,
+.otl-window__modal { position: absolute; inset: 0; z-index: 2; }
+.otl-window__modes-menu { position: absolute; top: 42px; left: var(--space-3); z-index: 2; }
+.otl-window__notifications { position: absolute; top: var(--space-1); right: var(--space-3); z-index: 2; }
+
+/* ---- Containers mode components (issue 09) ---- */
+
+/* Links of tables, trees and wrapped values (components/mod.rs
+   `link_color`): accent; underlined under the pointer (ellipsis_text.rs,
+   wrapped_text.rs) by a 1px (UNDERLINE_WIDTH) quad, its top UNDERLINE_RISE
+   (2) above the bottom of the line box, not skipping descenders. */
+.otl-link { color: var(--accent); }
+/* CSS measures the offset from the baseline, which sits
+   (1lh - 1.362em) / 2 + 0.293em above the bottom of the line box for Noto Sans (hhea ascender 1069, descender 293 per
+   1000): offset = 0.5lh - 0.388em - 2px. */
+.otl-link.is-hovered {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: calc(0.5lh - 0.388em - 2px);
+}
+
+/* status_badge.rs: DOT (7px) dot and the word 7px apart (`GAP`), 12.5px
+   UI text (`TEXT_SIZE`); the dot takes the color of the word. One line,
+   cut at the edge, unless wrapping. */
+.otl-status-badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.otl-status-badge.is-wrapping { flex: 0 1 auto; white-space: normal; overflow-wrap: anywhere; }
+.otl-status-badge__dot {
+  flex: none;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: currentColor;
+}
+.otl-status-badge__label { min-width: 0; }
+.otl-status-tone--ok { color: var(--status-ok); }
+.otl-status-tone--warn { color: var(--status-warn); }
+.otl-status-tone--error { color: var(--status-error); }
+.otl-status-tone--neutral { color: var(--text-muted); }
+
+/* switch.rs: track TRACK_WIDTH x TRACK_HEIGHT (34x20), radius 10, the
+   KNOB_SIZE (14) knob KNOB_INSET (3) from the edge; on: accent track and
+   on-accent knob at the right; off: surface-hover track and text-muted
+   knob at the left. Body label 8px (space-3) after it, one line with "…". */
+.otl-switch {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  max-width: 100%;
+}
+.otl-switch__track {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-start;
+  width: 34px;
+  height: 20px;
+  padding: 3px;
+  background: var(--surface-hover);
+  border-radius: 10px;
+}
+.otl-switch.is-on .otl-switch__track { justify-content: flex-end; background: var(--accent); }
+.otl-switch__knob {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: var(--text-muted);
+  border-radius: 50%;
+}
+.otl-switch.is-on .otl-switch__knob { background: var(--on-accent); }
+.otl-switch__label {
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--type-body-size);
+  line-height: 1.3;
+  color: var(--text-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* button.rs: radius-sm; Form CONTROL_LG (34) high, 13px label, padding
+   0 14; Small CONTROL_MD (28) high, 12.5px label, padding 0 10; label and
+   key hint 6px apart (space-2); primary label semibold (`label_font`).
+   `style`: primary accent / accent-hover, on-accent label; secondary
+   surface-overlay / surface-hover, text-strong; ghost no background /
+   surface-raised, text-muted / text-strong; danger surface-danger /
+   surface-danger-hover, text-danger. Disabled (`faded`): background and
+   label at 45% (`DISABLED_OPACITY`); the key hint keeps its own look. */
+.otl-button {
+  --otl-button-bg: transparent;
+  --otl-button-fg: var(--text-strong);
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-ui);
+  line-height: 1.3;
+  color: var(--otl-button-fg);
+  white-space: nowrap;
+  background: var(--otl-button-bg);
+  border-radius: var(--radius-sm);
+}
+.otl-button--form { height: var(--control-lg); padding: 0 14px; font-size: 13px; }
+.otl-button--small { height: var(--control-md); padding: 0 10px; font-size: var(--type-label-size); }
+.otl-button--primary { --otl-button-bg: var(--accent); --otl-button-fg: var(--on-accent); font-weight: 600; }
+.otl-button--primary.is-hovered { --otl-button-bg: var(--accent-hover); }
+.otl-button--secondary { --otl-button-bg: var(--surface-overlay); --otl-button-fg: var(--text-strong); }
+.otl-button--secondary.is-hovered { --otl-button-bg: var(--surface-hover); }
+.otl-button--ghost { --otl-button-fg: var(--text-muted); }
+.otl-button--ghost.is-hovered { --otl-button-bg: var(--surface-raised); --otl-button-fg: var(--text-strong); }
+.otl-button--danger { --otl-button-bg: var(--surface-danger); --otl-button-fg: var(--text-danger); }
+.otl-button--danger.is-hovered { --otl-button-bg: var(--surface-danger-hover); }
+.otl-button.is-disabled {
+  color: color-mix(in srgb, var(--otl-button-fg) 45%, transparent);
+  background: color-mix(in srgb, var(--otl-button-bg) 45%, transparent);
+}
+
+/* tag.rs: caption (11.5px) UI text in text-muted on surface-raised,
+   radius-xs, padding 0 6 (`PADDING_X`), centered in its line. */
+.otl-tag-line { display: inline-flex; flex: none; align-items: center; }
+.otl-tag {
+  display: inline-block;
+  padding: 0 6px;
+  font-family: var(--font-ui);
+  font-size: var(--type-caption-size);
+  color: var(--text-muted);
+  white-space: nowrap;
+  background: var(--surface-raised);
+  border-radius: var(--radius-xs);
+}
+/* `warn_tag`: status-warn on a WARN_WASH (16%) wash of status-warn. */
+.otl-tag.is-warn {
+  color: var(--status-warn);
+  background: color-mix(in srgb, var(--status-warn) 16%, transparent);
+}
+
+/* tag_row.rs:chips and the Clear all button 6px apart (space-2), lines
+   6px apart. */
+.otl-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* tag_search_field.rs with field_chrome.rs `input_style` and
+   text_field.rs: mono TERM text (13/20), padding 7 11 (`PADDING_Y`,
+   `PADDING_X`; here 6 10 inside the 1px border), surface-raised, radius-sm,
+   a 1px border in line-soft at rest (`rest_border`) that turns `focus`
+   while focused; value text-strong, placeholder text-muted. Without an
+   action handler (disabled) the background and the value are at 45%
+   (`faded`); the border and the placeholder keep their color. */
+.otl-tag-search { position: relative; width: 100%; min-width: 0; }
+.otl-tag-search__input {
+  display: flex;
+  align-items: center;
+  height: calc(var(--type-term-line-height) + 14px);
+  padding: 6px 10px;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--type-term-size);
+  line-height: var(--type-term-line-height);
+  color: var(--text-strong);
+  white-space: pre;
+  background: var(--surface-raised);
+  border: var(--line-width) solid var(--line-soft);
+  border-radius: var(--radius-sm);
+}
+.otl-tag-search.is-focused .otl-tag-search__input { border-color: var(--focus); }
+.otl-tag-search.is-disabled .otl-tag-search__input {
+  color: color-mix(in srgb, var(--text-strong) 45%, transparent);
+  background: color-mix(in srgb, var(--surface-raised) 45%, transparent);
+}
+.otl-tag-search__placeholder { min-width: 0; overflow: hidden; color: var(--text-muted); }
+.otl-tag-search__cursor {
+  flex: none;
+  width: 1px;
+  height: var(--type-term-line-height);
+  background: var(--text-strong);
+}
+/* suggestion_input.rs and floating_list.rs: the list 4px (`LIST_GAP`) under
+   the field at its left edge, as wide as the field but at least 260px
+   (`LIST_MIN_WIDTH`), at most 8 rows (`LIST_ROWS`) tall, in the look of a
+   menu; rows ROW (30) high, padding 0 10, 12.5px mono (`ROW_TEXT_SIZE`).
+   A key is accent and ends with ":"; the matched part is bold text-strong. */
+.otl-tag-search__list {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  z-index: 20;
+  width: max(100%, 260px);
+  max-height: calc(8 * var(--row) + 10px);
+  overflow: hidden;
+}
+.otl-tag-suggestion__text {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.3;
+  white-space: pre;
+}
+.otl-tag-suggestion__text .is-key { color: var(--accent); }
+.otl-tag-suggestion__text .is-match { font-weight: 700; color: var(--text-strong); }
+
+/* search_field.rs: CONTROL_MD (28) high, filling its width; field_chrome.rs
+   `input_style` box (surface-raised, radius-sm, 1px line-soft border, `focus`
+   while focused; disabled: background and value at 45%); BODY 13/20 UI
+   text, value text-strong, placeholder text-muted. The ICON_SIZE (13) icon
+   in text-muted PADDING_X (8) from the left edge, the text GAP (6) after it;
+   on the right the CROSS_SIZE (14) slot of the clear cross, GAP before it
+   and PADDING_X after it, kept even while the cross is hidden. Paddings
+   here are 1px less inside the border. */
+.otl-search-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-width: 0;
+  height: var(--control-md);
+  padding: 0 calc(var(--space-3) - var(--line-width));
+  overflow: hidden;
+  font-family: var(--font-ui);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  color: var(--text-strong);
+  white-space: pre;
+  background: var(--surface-raised);
+  border: var(--line-width) solid var(--line-soft);
+  border-radius: var(--radius-sm);
+}
+.otl-search-field.is-focused { border-color: var(--focus); }
+.otl-search-field.is-disabled {
+  color: color-mix(in srgb, var(--text-strong) 45%, transparent);
+  background: color-mix(in srgb, var(--surface-raised) 45%, transparent);
+}
+.otl-search-field__icon { flex: none; color: var(--text-muted); }
+.otl-search-field__text { display: flex; flex: 1 1 0; align-items: center; min-width: 0; overflow: hidden; }
+.otl-search-field__value { min-width: 0; overflow: hidden; }
+.otl-search-field__placeholder { min-width: 0; overflow: hidden; color: var(--text-muted); }
+.otl-search-field__caret { flex: none; width: 1px; height: var(--type-body-line-height); background: var(--text-strong); }
+.otl-search-field__cross { display: inline-flex; flex: none; width: 14px; height: 14px; }
+
+/* command_palette.rs: PALETTE (560) wide, padding SPACE_2 (6),
+   surface-overlay, radius-lg, shadow-popover. Input row PALETTE_INPUT (40)
+   high, padding 0 10 (`menu::ITEM_PADDING_X`), INPUT_GAP (10) apart: the
+   ICON_SIZE (14) icon in text-muted, the INPUT_TEXT_SIZE (14) UI input
+   (value text-strong, placeholder text-muted, no frame), the Esc Kbd. A
+   `line` rule, the list LIST_GAP (4) under it and at most LIST_MAX_HEIGHT
+   (12 x PALETTE_ITEM) tall. Entries: floating_list.rs `list_row` in the
+   look of a menu item, PALETTE_ITEM (32) high; target dot, title (BODY 13,
+   matched pieces UI_SEMIBOLD text-strong) that fills and is cut, the mono
+   CAPTION (11.5) detail in text-muted, the shortcut Kbd, SPACE_3 (8)
+   apart. No matches: BODY 13 text-muted, PALETTE_ITEM high, padding 0 10.
+   Footer: FOOTER_PADDING (8 10 4), hints SPACE_5 (16) apart, each a Kbd
+   and a CAPTION muted label SPACE_1 (4) after it. */
+.otl-command-palette {
+  display: flex;
+  flex-direction: column;
+  width: var(--palette);
+  max-width: 100%;
+  padding: var(--space-2);
+  font-family: var(--font-ui);
+  background: var(--surface-overlay);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-popover);
+}
+.otl-command-palette__input-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: var(--palette-input);
+  padding: 0 10px;
+}
+.otl-command-palette__icon { flex: none; color: var(--text-muted); }
+.otl-command-palette__input {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--text-strong);
+  white-space: pre;
+}
+.otl-command-palette__value { min-width: 0; overflow: hidden; }
+.otl-command-palette__placeholder { min-width: 0; overflow: hidden; color: var(--text-muted); }
+.otl-command-palette__caret { flex: none; width: 1px; height: 18px; background: var(--text-strong); }
+.otl-command-palette__rule { flex: none; height: var(--line-width); background: var(--line); }
+.otl-command-palette__entries {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(var(--space-1) + 12 * var(--palette-item));
+  padding-top: var(--space-1);
+  overflow: hidden;
+}
+.otl-command-palette__group-entry { display: contents; }
+.otl-command-palette__item { height: var(--palette-item); }
+.otl-command-palette__title {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--type-body-size);
+  line-height: 1.3;
+  white-space: pre;
+}
+.otl-command-palette__title .is-match { font-weight: 600; color: var(--text-strong); }
+.otl-command-palette__detail {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--type-caption-size);
+  line-height: 1.3;
+  color: var(--text-muted);
+  white-space: pre;
+}
+.otl-command-palette__no-matches {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: var(--palette-item);
+  padding: 0 10px;
+  font-size: var(--type-body-size);
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+.otl-command-palette__footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-3) 10px var(--space-1);
+}
+.otl-command-palette__hint { display: inline-flex; align-items: center; gap: var(--space-1); }
+.otl-command-palette__hint-label { font-size: var(--type-caption-size); line-height: 1.3; color: var(--text-muted); }
+
+/* toolbar.rs: the field, a gap of at least FIELD_GAP (12) that takes the
+   free room, then medium IconButtons (CONTROL_MD, 28) BUTTON_GAP (6) apart. */
+.otl-toolbar { display: flex; align-items: center; width: 100%; min-width: 0; }
+.otl-toolbar__field { display: flex; flex: 0 1 auto; min-width: 0; }
+.otl-toolbar__gap { flex: 1 0 var(--space-4); }
+.otl-toolbar__buttons { display: flex; flex: none; align-items: center; gap: var(--space-2); }
+
+/* overflow_menu.rs: a CONTROL_MD (28) "⋯" button, 16px dots (`ICON_SIZE`)
+   in text-muted, text-strong under the pointer; a radius-sm background,
+   surface-raised under the pointer and surface-hover while the menu is
+   open; the menu MENU_GAP (4) under it, aligned to its right edge. */
+.otl-overflow-menu { position: relative; display: inline-flex; flex: none; }
+.otl-overflow-menu__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-md);
+  height: var(--control-md);
+  color: var(--text-muted);
+  border-radius: var(--radius-sm);
+}
+.otl-overflow-menu__button.is-hovered { color: var(--text-strong); background: var(--surface-raised); }
+.otl-overflow-menu__button.is-open { background: var(--surface-hover); }
+.otl-overflow-menu__menu { position: absolute; top: calc(100% + var(--space-1)); right: 0; z-index: 20; }
+
+/* data_table.rs: TABLE_HEADER (32) header of SMALL (12px) medium titles,
+   a `line` rule, TABLE_ROW (34) rows each over a surface-raised rule, on
+   surface-canvas. Cells: CELL_PADDING_X (12) side padding, 12.5px text
+   (`TEXT_SIZE`) cut with "…". The sorted title is text-body with a 12px
+   (`SORT_ARROW`) arrow 4px from it. Rows: surface-header under the
+   pointer, surface-selected and text-strong when selected; links keep
+   their accent. The "⋯" column is MENU_COLUMN_WIDTH (24 + 2 x 6) wide. */
+.otl-data-table {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--surface-canvas);
+}
+.otl-data-table__content { display: flex; flex: 1 1 auto; flex-direction: column; width: 100%; min-height: 0; }
+.otl-data-table__header { display: flex; flex: none; height: var(--table-header); }
+.otl-data-table__rule { flex: none; height: var(--line-width); background: var(--surface-raised); }
+.otl-data-table__rule.is-header { background: var(--line); }
+.otl-data-table__body { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; overflow: hidden; }
+.otl-data-table__row-frame { display: flex; flex: none; flex-direction: column; }
+.otl-data-table__row { display: flex; height: var(--table-row); }
+.otl-data-table__row.is-hovered { background: var(--surface-header); }
+.otl-data-table__row.is-selected { background: var(--surface-selected); }
+.otl-data-table__cell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  height: 100%;
+  padding: 0 var(--space-4);
+  overflow: hidden;
+}
+.otl-data-table__cell.is-end { justify-content: flex-end; }
+.otl-data-table__cell > .otl-tooltip-anchor { min-width: 0; }
+.otl-data-table__text {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--text-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.otl-data-table__cell.is-end .otl-data-table__text { text-align: right; }
+.otl-data-table__text.is-mono,
+.otl-data-table__text.is-muted-mono,
+.otl-data-table__text.is-number { font-family: var(--font-mono); }
+.otl-data-table__text.is-muted,
+.otl-data-table__text.is-muted-mono { color: var(--text-muted); }
+.otl-data-table__text.otl-link { color: var(--accent); }
+.otl-data-table__row.is-selected .otl-data-table__text:not(.otl-link) { color: var(--text-strong); }
+.otl-data-table__parts {
+  display: flex;
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.3;
+  white-space: pre;
+}
+.otl-data-table__parts > span { flex: none; }
+.otl-data-table__parts .is-part-text { color: var(--text-muted); }
+.otl-data-table__row.is-selected .otl-data-table__parts .is-part-text { color: var(--text-strong); }
+.otl-data-table__title {
+  gap: var(--space-1);
+  font-size: var(--type-small-size);
+  line-height: 1.3;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.otl-data-table__title.is-sorted { color: var(--text-body); }
+.otl-data-table__title.is-hovered { background: var(--surface-header); }
+.otl-data-table__title-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.otl-data-table__menu {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--control-sm) + 2 * var(--space-2));
+}
+.otl-data-table__menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-sm);
+  height: var(--control-sm);
+  color: var(--text-muted);
+}
+.otl-data-table__menu-button.is-hovered { color: var(--text-strong); }
+/* `empty_view`: the message in one TABLE_ROW (34) row, at the cell padding,
+   12.5px UI text in text-muted, over the surface-raised rule of a row. */
+.otl-data-table__empty {
+  display: flex;
+  align-items: center;
+  height: var(--table-row);
+  padding: 0 var(--space-4);
+  overflow: hidden;
+}
+/* TableCell::IconLink: CELL_ICON (14) icon in the body color (text-strong
+   on a selected row), SPACE_2 (6) before the link. */
+.otl-data-table__icon-link { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.otl-data-table__cell-icon { flex: none; color: var(--text-body); }
+.otl-data-table__row.is-selected .otl-data-table__cell-icon { color: var(--text-strong); }
+.otl-data-table__arrow { flex: none; }
+
+/* wrapped_text.rs: fills its width (`Length::Fill`; `fit_text` follows the
+   widest line); breaks after a space, `/`, `-`, `:` or `.` first (the <wbr>
+   the component adds), between characters only as a last resort; newlines
+   stay, spaces at a line end hang (iced drops them). */
+.otl-wrapped-text { display: block; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.otl-wrapped-text.is-fit-text { display: inline-block; max-width: 100%; }
+
+/* key_value_list.rs: entries SPACE_3 (8) apart; the muted 12.5px key
+   (`TEXT_SIZE`) KEY_VALUE_KEY (96) wide, 8px left of the mono 12.5px value
+   in text-body; under KEY_VALUE_STACK_BELOW (264) wide each value sits
+   SPACE_1 (4) under its key. Keys wrap at any character (`Wrapping::Glyph`). */
+.otl-key-value-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  container-type: inline-size;
+}
+.otl-key-value { display: flex; gap: var(--space-3); min-width: 0; font-size: 12.5px; line-height: 1.3; }
+.otl-key-value__key {
+  flex: none;
+  width: var(--key-value-key);
+  font-family: var(--font-ui);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.otl-key-value__value { flex: 1 1 0; font-family: var(--font-mono); color: var(--text-body); }
+/* `entry_element`: any element, such as chips, in the value's place. */
+.otl-key-value__element { display: flex; flex: 0 1 auto; min-width: 0; }
+.otl-key-value.is-stacked { flex-direction: column; gap: var(--space-1); }
+.otl-key-value.is-stacked .otl-key-value__key { width: auto; }
+@container (max-width: 263.98px) {
+  .otl-key-value { flex-direction: column; gap: var(--space-1); }
+  .otl-key-value .otl-key-value__key { width: auto; }
+}
+
+/* data_tree.rs: parts SPACE_4 (12) apart; a part's title and rows SPACE_2
+   (6) apart; the title ROW (30) high, heading 14 semibold text-strong, a
+   section with an 11px (`CARET_SIZE`) muted caret 6px before it; rows
+   LEVEL_INDENT (12) per level, at most MAX_INDENT (48); a heading row in
+   12.5px text-body (a `heading_link` is an accent WrappedText). Each row
+   stacks by the width left after its indent. */
+.otl-data-tree { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.otl-data-tree__part { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.otl-data-tree__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--row);
+  font-size: var(--type-heading-size);
+  line-height: 1.3;
+  font-weight: var(--type-heading-weight);
+  color: var(--text-strong);
+  white-space: nowrap;
+}
+.otl-data-tree__caret { color: var(--text-muted); }
+.otl-data-tree__row { min-width: 0; }
+.otl-data-tree__room { min-width: 0; container-type: inline-size; }
+.otl-data-tree__heading {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--text-body);
+  overflow-wrap: anywhere;
+}
+
+/* log_view.rs: mono 11.5px (`TEXT_SIZE`) on 18px lines (`LINE_HEIGHT`),
+   text-body on surface-chrome, radius-sm, padding 10 12; wraps at any
+   character (`Wrapping::Glyph`). */
+.otl-log-view {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  padding: 10px 12px;
+  overflow: hidden;
+  background: var(--surface-chrome);
+  border-radius: var(--radius-sm);
+}
+.otl-log-view__clip { display: flex; flex: 1 1 auto; flex-direction: column; min-height: 0; overflow: hidden; }
+.otl-log-view.is-at-end .otl-log-view__clip { justify-content: flex-end; }
+.otl-log-view__text {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 18px;
+  color: var(--text-body);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+/* The selection: accent at SELECTION_OPACITY (0.35). */
+.otl-log-view__text ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+
+/* inspector_header.rs: a 14px (`TITLE_SIZE`) mono title in text-strong
+   that wraps at any character, the status line, buttons SPACE_2 (6)
+   apart that wrap, and a SMALL muted hint, SPACE_1 (4) apart. */
+.otl-inspector-header { display: flex; flex-direction: column; gap: var(--space-1); width: 100%; min-width: 0; }
+.otl-inspector-header__title {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.3;
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+.otl-inspector-header__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.otl-inspector-header__hint {
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+  color: var(--text-muted);
+}
+
+/* inspector_tabs.rs: tabs SPACE_5 (16) apart over a 1px `line` rule; each
+   INSPECTOR_TAB (30) high with padding 0 2 (`TAB_PADDING_X`), the 12.5px
+   label in text-muted (text-strong when open or under the pointer) over a
+   SELECTED_LINE (2px) line as wide as the label, accent when open. */
+.otl-inspector-tabs { display: flex; flex-direction: column; min-width: 0; }
+.otl-inspector-tabs__row { display: flex; gap: var(--space-5); }
+.otl-inspector-tab {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  height: var(--inspector-tab);
+  padding: 0 2px;
+  color: var(--text-muted);
+}
+.otl-inspector-tab.is-selected,
+.otl-inspector-tab.is-hovered { color: var(--text-strong); }
+.otl-inspector-tab__label {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  font-size: 12.5px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.otl-inspector-tab__line { flex: none; height: 2px; }
+.otl-inspector-tab.is-selected .otl-inspector-tab__line { background: var(--accent); }
+
+/* Form fields (field_chrome.rs `labelled`, text_field.rs): the label row
+   (LABEL_SIZE 12.5px text-body, the optional word text-muted SPACE_1
+   after it), the field SPACE_2 (6) under it and the `small_text` (12/16)
+   note SPACE_2 under the field: a hint in text-muted, an error in
+   status-error. */
+.otl-field { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.otl-field__label { display: flex; gap: var(--space-1); font-size: var(--type-label-size); line-height: 1.3; color: var(--text-body); }
+.otl-field__optional { color: var(--text-muted); }
+.otl-field__note { font-size: var(--type-small-size); line-height: var(--type-small-line-height); color: var(--text-muted); }
+.otl-field__note.is-error { color: var(--status-error); }
+
+/* field_chrome.rs `mono_input` and `input_style`: TERM 13/20 mono in
+   text-strong, padding PADDING_Y PADDING_X (7 11, 34px), surface-raised,
+   radius-sm, a 1px border: status-error when invalid, focus while focused,
+   line-soft at rest (`rest_border`); placeholder text-muted. Disabled:
+   background and value at 45% (`faded`). */
+.otl-input {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: var(--control-lg);
+  padding: 0 calc(11px - var(--line-width));
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--type-term-size);
+  line-height: var(--type-term-line-height);
+  color: var(--text-strong);
+  white-space: pre;
+  background: var(--surface-raised);
+  border: var(--line-width) solid var(--line-soft);
+  border-radius: var(--radius-sm);
+}
+.otl-input.is-focused { border-color: var(--focus); }
+.otl-input.is-invalid { border-color: var(--status-error); }
+.otl-input.is-disabled {
+  color: color-mix(in srgb, var(--text-strong) 45%, transparent);
+  background: color-mix(in srgb, var(--surface-raised) 45%, transparent);
+}
+.otl-input__value { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.otl-input__placeholder { min-width: 0; overflow: hidden; color: var(--text-muted); text-overflow: ellipsis; }
+.otl-input__caret { flex: none; width: 1px; height: var(--type-term-line-height); background: var(--text-strong); }
+
+/* text_field.rs: the input and the `action` Button SPACE_2 apart; the
+   suggestions (suggestion_input.rs, floating_list.rs `open_list`) float
+   LIST_GAP (4) under the input at its left edge, as wide as it but at
+   least LIST_MIN_WIDTH (260), at most LIST_ROWS (8) ROW rows plus the menu
+   padding tall, in the menu look; a row's text 12.5px mono on one line
+   (`suggestion_row`), clipped. NoteSelect's list uses the same parts. */
+.otl-text-field__line { display: flex; gap: var(--space-2); min-width: 0; }
+.otl-text-field__line > :first-child { flex: 1 1 0; min-width: 0; }
+.otl-text-field__anchor { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.otl-floating-list {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: 0;
+  z-index: 20;
+  width: max(100%, 260px);
+  max-height: calc(8 * var(--row) + 10px);
+  overflow: hidden;
+}
+.otl-floating-list__row { overflow: hidden; }
+.otl-text-field__suggestion {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--type-label-size);
+  line-height: 1.3;
+  white-space: pre;
+}
+
+/* segmented.rs: the frame FRAME_PADDING (3) on surface-chrome, radius-md;
+   SEGMENT_HEIGHT (28) segments SEGMENT_GAP (2) apart, padding 0
+   SEGMENT_PADDING_X (12), SEGMENT_TEXT_SIZE (12.5) text in text-muted,
+   text-strong under the pointer; the selected one surface-overlay with a
+   SELECTED_BORDER_WIDTH (1) `line` border drawn inside (radius-sm),
+   text-strong. A disabled one: its text at 45% (`faded`). Label and hint
+   as a TextField's (`labelled`). */
+.otl-segmented {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 2px;
+  padding: 3px;
+  background: var(--surface-chrome);
+  border-radius: var(--radius-md);
+}
+.otl-segmented__segment {
+  --otl-segment-fg: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 var(--space-4);
+  font-size: var(--type-label-size);
+  line-height: 1.3;
+  color: var(--otl-segment-fg);
+  white-space: nowrap;
+  border-radius: var(--radius-sm);
+}
+.otl-segmented__segment.is-selected {
+  --otl-segment-fg: var(--text-strong);
+  background: var(--surface-overlay);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.otl-segmented__segment.is-hovered:not(.is-disabled) { --otl-segment-fg: var(--text-strong); }
+.otl-segmented__segment.is-disabled { color: color-mix(in srgb, var(--otl-segment-fg) 45%, transparent); }
+
+/* mapping_field.rs: the `small_text` headings in text-muted (only above
+   rows), then rows SPACE_2 (6) apart: source, the separator (ARROW_WIDTH
+   16 wide, the default 16px text in text-faint, centred), target, the
+   CONTROL_WIDTH (108) control column and the CONTROL_MD cross, SPACE_2
+   apart; a row's detail and error SPACE_1 (4) under it; the plain small
+   ghost add button (field_chrome.rs `add_button`) under them. */
+.otl-mapping { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2); min-width: 0; }
+.otl-mapping__row { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.otl-mapping__lines { display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.otl-mapping__heading { flex: 1 1 0; min-width: 0; font-size: var(--type-small-size); line-height: var(--type-small-line-height); color: var(--text-muted); }
+.otl-mapping__input { flex: 1 1 0; min-width: 0; }
+.otl-mapping__separator { flex: none; width: 16px; font-size: 16px; line-height: 1.3; color: var(--text-faint); text-align: center; }
+.otl-mapping__cross { display: flex; flex: none; width: var(--control-md); }
+.otl-mapping__error { font-size: var(--type-small-size); line-height: var(--type-small-line-height); color: var(--status-error); }
+.otl-mapping__add { align-self: flex-start; }
+
+/* token_field.rs: BOX_PADDING (5 6) on surface-raised, radius-sm, no
+   border; tokens and the input SPACE_2 (6) apart, wrapping. A token:
+   TOKEN_HEIGHT (24), TOKEN_PADDING_LEFT (8), TOKEN_TEXT_SIZE (12) mono
+   text-strong on surface-chip, radius-xs, then its Small cross. The input:
+   INPUT_TEXT_SIZE (12.5) mono on INPUT_LINE (16) lines, padding
+   INPUT_PADDING_Y (4) and INPUT_PADDING_LEFT (5), at least INPUT_WIDTH
+   (140) wide, so one line is 34px high; placeholder text-muted. */
+.otl-token-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 5px var(--space-2);
+  background: var(--surface-raised);
+  border-radius: var(--radius-sm);
+}
+.otl-token-field__token {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding-left: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--text-strong);
+  white-space: pre;
+  background: var(--surface-chip);
+  border-radius: var(--radius-xs);
+}
+.otl-token-field__input {
+  display: flex;
+  align-items: center;
+  min-width: 140px;
+  padding: 4px 0 4px 5px;
+  font-family: var(--font-mono);
+  font-size: var(--type-label-size);
+  line-height: 16px;
+  color: var(--text-strong);
+  white-space: pre;
+}
+.otl-token-field__placeholder { color: var(--text-muted); }
+.otl-token-field__caret { flex: none; width: 1px; height: 16px; background: var(--text-strong); }
+
+/* progress_line.rs and progress_bar.rs: the small muted label, a 160 x 4
+   bar (DEFAULT_WIDTH x HEIGHT; a track of text-muted at TRACK_ALPHA 0.28,
+   an accent fill, RADIUS 2) and the small muted mono amount, SPACE_3 (8)
+   apart; wrapped lines SPACE_1 (4) apart. */
+.otl-progress-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); min-width: 0; }
+.otl-progress-line__text { font-size: var(--type-small-size); line-height: var(--type-small-line-height); color: var(--text-muted); white-space: nowrap; }
+.otl-progress-line__text.is-mono { font-family: var(--font-mono); }
+.otl-progress-bar {
+  position: relative;
+  flex: none;
+  width: 160px;
+  height: 4px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--text-muted) 28%, transparent);
+  border-radius: 2px;
+}
+.otl-progress-bar__fill { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 2px; }
+.otl-progress-bar.is-fill-width { display: block; width: 100%; }
+.otl-progress-bar.is-muted .otl-progress-bar__fill { background: var(--text-muted); }
+
+/* form_page.rs and form_section.rs: the heading (TITLE 20px semibold
+   text-strong, the `small_text` subtitle in text-muted SPACE_1 under it)
+   and the sections SPACE_6 (24) apart in a column at most --form wide,
+   centred, padding SPACE_7 (36); the footer bar FOOTER_BAR_HEIGHT (60)
+   with the line on top, padding SPACE_3 SPACE_7, its content at the right
+   of the same column. A section: the HEADING (14px) semibold title and the
+   fields, SPACE_4 (12) apart. Titles keep iced's default 1.3 line height. */
+.otl-form-page__heading { display: flex; flex-direction: column; gap: var(--space-1); }
+.otl-form-page__title { font-size: var(--type-title-size); line-height: 1.3; font-weight: 600; color: var(--text-strong); }
+.otl-form-page__subtitle { font-size: var(--type-small-size); line-height: var(--type-small-line-height); color: var(--text-muted); }
+.otl-form-page { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; min-height: 0; background: var(--surface-canvas); }
+.otl-form-page__body { flex: 1 1 0; min-height: 0; padding: 0 var(--space-7); overflow: hidden; }
+.otl-form-page__sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: var(--form);
+  margin: 0 auto;
+  padding: var(--space-7) 0;
+}
+.otl-form-page__footer {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  min-height: 60px;
+  padding: var(--space-3) var(--space-7);
+  border-top: var(--line-width) solid var(--line);
+}
+.otl-form-page__footer-column { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); width: 100%; max-width: var(--form); }
+.otl-form-section { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; margin: 0; }
+.otl-form-section__title {
+  margin: 0;
+  font-size: var(--type-heading-size);
+  line-height: 1.3;
+  font-weight: var(--type-heading-weight);
+  color: var(--text-strong);
+}
+
+/* day_bars.rs: the bars' area (HEIGHT 96), bars BAR_GAP (4) apart standing
+   on the baseline, BAR_RADIUS (2) at the top; the current bar accent, the
+   others text-faint; a lit part accent at the bottom of its bar, rounded
+   only when it is the whole bar. The tooltip SPACE_1 (4) above the bar's
+   hover area, the whole height (`tooltip_above`), its lines kept. The axis
+   labels CAPTION (11.5px) text-muted, SPACE_2 (6) under the 1px line. */
+.otl-day-bars { display: flex; flex-direction: column; width: 100%; min-width: 0; }
+.otl-day-bars__bars { display: flex; align-items: stretch; gap: 4px; }
+.otl-day-bars__day { position: relative; display: flex; flex: 1 1 0; flex-direction: column; justify-content: flex-end; min-width: 0; }
+.otl-day-bars__bar { display: block; flex: none; width: 100%; background: var(--text-faint); border-radius: 2px 2px 0 0; }
+.otl-day-bars__bar.is-current { background: var(--accent); }
+.otl-day-bars__bar.is-under { border-radius: 0; }
+.otl-day-bars__tip { top: auto; bottom: calc(100% + var(--space-1)); }
+.otl-day-bars__baseline { height: var(--line-width); background: var(--line); }
+.otl-day-bars__axis {
+  display: flex;
+  justify-content: space-between;
+  padding-top: var(--space-2);
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+
+/* dialog.rs: the scrim over the window with WINDOW_MARGIN (48) around the
+   card, the card centred in it, as wide as the dialog's width
+   (size::DIALOG 420 or DIALOG_WIDE 640) or the room left: surface-overlay,
+   radius-lg, padding SPACE_5 (16), popover shadow. dialog_column.rs: the
+   title row, the body and the actions SPACE_5 apart; the title and the
+   actions keep their height and the body takes what is left, scrolling.
+   The title HEADING size (14px) in the regular UI font, text-strong; with
+   `on_close` the Medium cross ends its row, SPACE_3 after it. The actions
+   right-aligned, SPACE_3 (8) apart. */
+.otl-dialog-backdrop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+  background: var(--scrim);
+}
+.otl-dialog {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-width: 100%;
+  max-height: 100%;
+  padding: var(--space-5);
+  overflow: hidden;
+  color: var(--text-body);
+  background: var(--surface-overlay);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-popover);
+}
+.otl-dialog__title-row { display: flex; flex: none; align-items: center; gap: var(--space-3); min-width: 0; }
+.otl-dialog__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--type-heading-size);
+  line-height: 1.3;
+  color: var(--text-strong);
+}
+.otl-dialog__body { display: flex; flex: 0 1 auto; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
+.otl-dialog__actions { display: flex; flex: none; justify-content: flex-end; gap: var(--space-3); }
+
+/* confirm_dialog.rs: the text and the other lines `small_text` in
+   text-muted, the error in status-error, SPACE_2 (6) apart; the option
+   SPACE_4 (12) under them. */
+.otl-confirm-dialog__body { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.otl-confirm-dialog__lines { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.otl-confirm-dialog__line { font-size: var(--type-small-size); line-height: var(--type-small-line-height); color: var(--text-muted); }
+.otl-confirm-dialog__line.is-error { color: var(--status-error); }
+
+/* note_select.rs `field_view` and `field_style`: padding PADDING_Y
+   PADDING_X (7 11, 34px for one line) inside a 1px line-soft edge
+   (field_chrome.rs `rest_border`), radius-sm, surface-raised; lit
+   (`dropdown_background`): surface-hover under the pointer and while the
+   list is open. In it, SPACE_3 apart on one centre line: the ICON_SIZE
+   (14) logo, the label (BODY 13/20, text-strong), the note (ITEM_TEXT_SIZE
+   12.5, text-muted, filling the row) and the CARET_SIZE (12) caret in
+   text-muted. The open list: `.otl-floating-list` (text_field.rs block),
+   each row the logo in text-body, the 12.5px label filling the row and
+   the 12.5px muted note. */
+.otl-note-select { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.otl-note-select__field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: calc(7px - var(--line-width)) calc(11px - var(--line-width));
+  color: var(--text-strong);
+  background: var(--surface-raised);
+  border: var(--line-width) solid var(--line-soft);
+  border-radius: var(--radius-sm);
+}
+.otl-note-select__field.is-lit { background: var(--surface-hover); }
+.otl-note-select__icon { flex: none; color: var(--text-strong); }
+.otl-note-select__label { flex: none; font-size: var(--type-body-size); line-height: var(--type-body-line-height); white-space: nowrap; }
+.otl-note-select__note { flex: 1 1 0; min-width: 0; font-size: var(--type-label-size); line-height: 1.3; color: var(--text-muted); }
+.otl-note-select__caret { flex: none; color: var(--text-muted); }
+.otl-note-select__option-icon { flex: none; color: var(--text-body); }
+.otl-note-select__option-label { flex: 1 1 0; min-width: 0; font-size: var(--type-label-size); line-height: 1.3; white-space: nowrap; }
+.otl-note-select__option-note { flex: none; font-size: var(--type-label-size); line-height: 1.3; color: var(--text-muted); white-space: nowrap; }
+
+/* heading_row.rs: lead, heading and actions on one centre line, at least
+   `spacing` apart (SPACE_4, 12, by default; the inline gap); the actions end
+   the line and keep their size, the heading gives way. */
+.otl-heading-row { display: flex; align-items: center; min-width: 0; }
+.otl-heading-row__lead,
+.otl-heading-row__actions { display: flex; flex: none; align-items: center; }
+.otl-heading-row__heading { display: flex; flex: 0 1 auto; min-width: 0; margin-right: auto; }
+
+/* details_header.rs: a HeadingRow (SPACE_4 gaps) of the icon (ICON_EDGE 26),
+   the heading and the actions. The heading: the title (TITLE 20px semibold,
+   text-strong, cut with "…"), the muted BODY 13px note and the tag in a
+   CONTROL_MD (28) line, TITLE_GAP (SPACE_2, 6) apart, on one centre. A warn
+   tag is a WarnTag (tag.rs `warn_tag`). */
+.otl-details-header__heading { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.otl-details-header__title {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--font-ui);
+  font-size: var(--type-title-size);
+  line-height: 1.3;
+  font-weight: var(--type-title-weight);
+  color: var(--text-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.otl-details-header__note {
+  flex: none;
+  font-family: var(--font-ui);
+  font-size: var(--type-body-size);
+  line-height: 1.3;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.otl-details-header__tag { display: inline-flex; flex: none; }
+.otl-details-header__heading > .otl-tooltip-anchor { flex: none; }
+
+/* details_page.rs: the header over the body, GAP (20) apart, in a column as
+   wide as the room and at most FORM (720), centred, starting at the top;
+   padding SPACE_5 (16) PADDING_X (20); it fills the height it gets. */
+.otl-details-page {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-start;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  padding: var(--space-5) 20px;
+}
+.otl-details-page__column { display: flex; flex-direction: column; gap: 20px; width: 100%; min-width: 0; max-width: var(--form); }
+
+/* setting_row.rs: the name (BODY 13px, text-strong) and the small muted
+   description TEXT_GAP (2) under it, filling the line; the control in a
+   CONTROL_WIDTH (280) column, at its right edge; SPACE_6 (24) apart on one
+   centre, padding PADDING_Y (14) 0, a 1px `line` rule under the row. */
+.otl-setting-row { display: flex; flex-direction: column; min-width: 0; }
+.otl-setting-row__line { display: flex; align-items: center; gap: var(--space-6); padding: 14px 0; }
+.otl-setting-row__texts { display: flex; flex: 1 1 0; flex-direction: column; gap: 2px; min-width: 0; }
+.otl-setting-row__title { font-family: var(--font-ui); font-size: var(--type-body-size); line-height: 1.3; color: var(--text-strong); }
+.otl-setting-row__description {
+  font-family: var(--font-ui);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+  color: var(--text-muted);
+}
+.otl-setting-row__control { display: flex; flex: none; justify-content: flex-end; width: 280px; }
+
+/* read_only_field.rs: the value in SMALL (12/16) text-body under the label
+   of field_chrome.rs `labelled`. */
+.otl-read-only-field__value {
+  font-family: var(--font-ui);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+  color: var(--text-body);
+}
+
+/* key_value_field.rs: rows SPACE_2 (6) apart, each a name input
+   (NAME_PORTION 2), a value input (VALUE_PORTION 3) and the cross in a
+   CONTROL_MD (28) column, SPACE_2 apart on one centre; then the plain small
+   add button (field_chrome.rs `add_button`). */
+.otl-key-value-field { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.otl-key-value-field__row { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.otl-key-value-field__name { flex: 2 1 0; min-width: 0; }
+.otl-key-value-field__value { flex: 3 1 0; min-width: 0; }
+.otl-key-value-field__cross { display: flex; flex: none; width: var(--control-md); }
+.otl-key-value-field__add { align-self: flex-start; }
+
+/* card.rs: PADDING 12 16 16 (SPACE_4, SPACE_5), on surface-card with a LINE
+   (1px) line-soft border and radius-lg, text-body; HEAD_GAP 12 between the
+   title row and the body; the title HEADING 14/20 semibold text-strong, the
+   line LINE_GAP 4 under it, the trailing element TRAILING_GAP 12 after them
+   at the top (`align-items: start`). CardTone::Warning: WARN_WASH 8% and
+   WARN_BORDER_ALPHA 45% of status-warn, the DOT (7px) in status-warn
+   DOT_GAP 8 before the title. `rule`: LINE high, line-soft, or
+   WARN_RULE_ALPHA 28% of status-warn in a warning card. */
+.otl-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  color: var(--text-body);
+  background: var(--surface-card);
+  border: var(--line-width) solid var(--line-soft);
+  border-radius: var(--radius-lg);
+}
+.otl-card--warning {
+  background: color-mix(in srgb, var(--status-warn) 8%, transparent);
+  border-color: color-mix(in srgb, var(--status-warn) 45%, transparent);
+}
+.otl-card__head { display: flex; align-items: flex-start; gap: var(--space-4); min-width: 0; }
+.otl-card__lines { display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.otl-card__title-row { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.otl-card__title {
+  font-size: var(--type-heading-size);
+  line-height: var(--type-heading-line-height);
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.otl-card__dot {
+  flex: none;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: var(--status-warn);
+}
+.otl-card-rule { flex: none; width: 100%; height: var(--line-width); background: var(--line-soft); }
+.otl-card-rule--warning { background: color-mix(in srgb, var(--status-warn) 28%, transparent); }
+
+/* empty_card.rs: EMPTY_CARD (460) wide; the logo slot EMPTY_LOGO_WIDTH x
+   EMPTY_LOGO_HEIGHT (72 x 52), the heading and the actions SPACE_5 (16)
+   apart; the title TITLE 20/28 semibold text-strong, the description BODY
+   13/20 text-muted SPACE_1 (4) under it; the actions SPACE_2 (6) apart.
+   `muted_logo`: the icon in text-muted, filling the slot. */
+.otl-empty-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: var(--empty-card);
+  max-width: 100%;
+}
+.otl-empty-card__logo { display: flex; width: var(--empty-logo-width); height: var(--empty-logo-height); }
+.otl-empty-card__muted-logo { width: 100%; height: 100%; color: var(--text-muted); }
+.otl-empty-card__heading { display: flex; flex-direction: column; gap: var(--space-1); }
+.otl-empty-card__title {
+  font-size: var(--type-title-size);
+  line-height: var(--type-title-line-height);
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.otl-empty-card__description {
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  color: var(--text-muted);
+}
+.otl-empty-card__actions { display: flex; flex-direction: column; gap: var(--space-2); }
+
+/* action_tile.rs: ACTION_TILE (44) high, as wide as its room, padding 0 12
+   and GAP 12 (SPACE_4); surface-raised, surface-hover while hovered or
+   pressed; radius-sm. ICON_SIZE 16 in text-strong (accent when `accent`);
+   the label BODY size text-strong; the note SMALL size mono text-muted. */
+.otl-action-tile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--action-tile);
+  padding: 0 var(--space-4);
+  color: var(--text-strong);
+  background: var(--surface-raised);
+  border-radius: var(--radius-sm);
+}
+.otl-action-tile.is-hovered { background: var(--surface-hover); }
+.otl-action-tile__icon { flex: none; color: var(--text-strong); }
+.otl-action-tile.is-accent .otl-action-tile__icon { color: var(--accent); }
+.otl-action-tile__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--type-body-size);
+  line-height: 1.3;
+}
+.otl-action-tile__note {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--type-small-size);
+  line-height: 1.3;
+  color: var(--text-muted);
+}
+
+/* floating_note.rs: FLOATING_NOTE (30) high, padding 0 PADDING_X (12), GAP
+   10, on surface-overlay with radius-sm and shadow-popover; parts SMALL
+   12/16 in text-body or text-muted, and kbd hints. */
+.otl-floating-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  height: var(--floating-note);
+  padding: 0 var(--space-4);
+  white-space: nowrap;
+  background: var(--surface-overlay);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-popover);
+}
+.otl-floating-note__text {
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+  color: var(--text-body);
+}
+.otl-floating-note__text.is-muted { color: var(--text-muted); }
+
+/* notice.rs: GAP 10, PADDING 9 12, radius-md, as wide as its room; ICON_SIZE
+   16; the text TEXT_SIZE (LABEL, 12.5) wraps. NoticeTone::Error: text-danger
+   on surface-danger, icon status-error; Warn: status-warn on WARN_WASH 12%
+   of it; Success: text-strong on surface-overlay with a LINE `line` border,
+   icon status-ok. `floating`: shadow-popover. The dismiss button
+   DISMISS_SIZE 16, radius-xs, CROSS_SIZE 12 in text-danger / status-warn /
+   text-muted, text-strong on surface-hover while hovered. */
+.otl-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 9px var(--space-4);
+  border-radius: var(--radius-md);
+  --otl-notice-fg: var(--text-danger);
+  --otl-notice-icon: var(--status-error);
+  --otl-notice-cross: var(--text-danger);
+  color: var(--otl-notice-fg);
+  background: var(--surface-danger);
+}
+.otl-notice--warn {
+  --otl-notice-fg: var(--status-warn);
+  --otl-notice-icon: var(--status-warn);
+  --otl-notice-cross: var(--status-warn);
+  background: color-mix(in srgb, var(--status-warn) 12%, transparent);
+}
+.otl-notice--success {
+  --otl-notice-fg: var(--text-strong);
+  --otl-notice-icon: var(--status-ok);
+  --otl-notice-cross: var(--text-muted);
+  background: var(--surface-overlay);
+  border: var(--line-width) solid var(--line);
+}
+.otl-notice.is-floating { box-shadow: var(--shadow-popover); }
+.otl-notice.is-pressable { cursor: pointer; }
+.otl-notice__icon { flex: none; color: var(--otl-notice-icon); }
+.otl-notice__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--type-label-size);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.otl-notice__dismiss {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--otl-notice-cross);
+  border-radius: var(--radius-xs);
+}
+.otl-notice__dismiss.is-hovered { color: var(--text-strong); background: var(--surface-hover); }
+
+/* option_card.rs: padding SPACE_3 (8), a LINE border in `line` (accent when
+   picked), radius-sm, no background; the MARK_SIZE (12) round mark, LINE
+   border in the edge color, filled with accent when picked; the words
+   SPACE_3 (8) after it at the top: the label SMALL text-strong, the line
+   SMALL text-muted SPACE_1 (4) under it; off: both text-faint. */
+.otl-option-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-3);
+  border: var(--line-width) solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.otl-option-card.is-picked { border-color: var(--accent); }
+.otl-option-card.is-pressable { cursor: pointer; }
+.otl-option-card__mark {
+  flex: none;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: var(--line-width) solid var(--line);
+  border-radius: 50%;
+}
+.otl-option-card.is-picked .otl-option-card__mark { background: var(--accent); border-color: var(--accent); }
+.otl-option-card__words { display: flex; flex: 1 1 auto; flex-direction: column; gap: var(--space-1); min-width: 0; }
+.otl-option-card__label,
+.otl-option-card__line {
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+  color: var(--text-strong);
+}
+.otl-option-card__line { color: var(--text-muted); }
+.otl-option-card.is-off .otl-option-card__label,
+.otl-option-card.is-off .otl-option-card__line { color: var(--text-faint); }
+.otl-option-card__anchor { display: flex; width: 100%; min-width: 0; }
+.otl-option-card__anchor > .otl-tooltip-anchor { display: flex; flex: 1 1 auto; min-width: 0; }
+
+/* command_box.rs: on surface-chrome, radius-sm, padding 6 6 6 12
+   (PADDING_OTHER, PADDING_LEFT), the line and the copy button SPACE_2 (6)
+   apart; the command mono at COMMAND_SIZE (LABEL, 12.5) text-strong, one
+   line in a CONTROL_SM (24) high line that scrolls sideways; the 4px
+   scrollbar floats over the line in Rust, so it is hidden here. */
+.otl-command-box {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 6px 6px 6px 12px;
+  background: var(--surface-chrome);
+  border-radius: var(--radius-sm);
+}
+.otl-command-box__line {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+  height: var(--control-sm);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.otl-command-box__line::-webkit-scrollbar { display: none; }
+.otl-command-box__command {
+  font-family: var(--font-mono);
+  font-size: var(--type-label-size);
+  line-height: 1.3;
+  color: var(--text-strong);
+  white-space: pre;
+}
+
+/* spinner.rs: the ring (`glyph::ring`) in text-muted, one turn every TURN
+   (900 ms, set inline); still when motion is reduced. */
+.otl-spinner {
+  display: block;
+  flex: none;
+  color: var(--text-muted);
+  animation-name: otl-spin;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.otl-spinner svg { display: block; }
+@keyframes otl-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .otl-spinner { animation: none; } }

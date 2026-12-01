@@ -1,0 +1,261 @@
+/*
+ * Lite Terminal. Colors are only the CSS variables of the Kit Tokens
+ * (src/generated/tokens.css); sizes are set inline from metrics.ts,
+ * except the font settings below, which are the same numbers:
+ * 13 px JetBrains Mono, glyphs centered in a 16.9 px line box (13 x 1.3),
+ * fitted to the 7 px cell with letter spacing (7 - 13 x 0.6 = -0.8 px).
+ */
+@import "../generated/tokens.css";
+@import "../kit/fonts.css";
+
+.otl-term-pane {
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: var(--ansi-background);
+  color: var(--ansi-foreground);
+  font-family: var(--font-mono);
+  font-size: var(--type-term-size);
+  line-height: calc(var(--type-term-size) * 1.3);
+  font-kerning: none;
+  font-variant-ligatures: none;
+  -webkit-font-smoothing: antialiased;
+  contain: paint;
+}
+
+/* A block: absolute in a pane, in the flow on its own. */
+.otl-term-block {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+.otl-term-block-standalone {
+  position: relative;
+  background: var(--ansi-background);
+  color: var(--ansi-foreground);
+  font-family: var(--font-mono);
+  font-size: var(--type-term-size);
+  line-height: calc(var(--type-term-size) * 1.3);
+  font-variant-ligatures: none;
+}
+
+.otl-term-block-bg {
+  position: absolute;
+  inset: 0;
+}
+
+.otl-term-block-bg-selected {
+  background: var(--block-selected-background);
+}
+
+.otl-term-block-bg-hovered {
+  background: var(--block-hovered-background);
+}
+
+.otl-term-block-bg-failed {
+  background: var(--block-failed-background);
+}
+
+.otl-term-failed-stripe {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--block-failed-stripe);
+}
+
+.otl-term-block-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--block-line);
+}
+
+/* One row of the grid, 16 px in from the left edge. */
+.otl-term-row {
+  position: absolute;
+  right: 0;
+  pointer-events: none;
+}
+
+.otl-term-cell-bg,
+.otl-term-cursor {
+  position: absolute;
+  top: 0;
+  height: 100%;
+}
+
+.otl-term-text {
+  position: absolute;
+  top: 0;
+  white-space: pre;
+  letter-spacing: calc(7px - var(--type-term-size) * 0.6);
+  line-height: calc(var(--type-term-size) * 1.3);
+}
+
+/* The status line of a block: on the gap above the block and its status row. */
+.otl-term-status-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  overflow: visible;
+  font-family: var(--font-ui);
+}
+
+.otl-term-status-inset {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: 100%;
+}
+
+/* The fold arrow: `IconButtonSize::Tiny` with `hover_background(false)`. */
+.otl-term-fold-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  color: var(--text-muted);
+}
+
+.otl-term-fold-arrow[data-hovered="true"] {
+  color: var(--text-strong);
+}
+
+.otl-term-status {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.otl-term-label {
+  font-family: var(--font-ui);
+  font-size: var(--type-small-size);
+  line-height: var(--type-small-line-height);
+  font-weight: var(--type-small-weight);
+  white-space: nowrap;
+}
+
+.otl-term-label-body {
+  color: var(--text-body);
+}
+
+.otl-term-label-muted {
+  color: var(--text-muted);
+}
+
+.otl-term-label-error {
+  color: var(--status-error);
+}
+
+.otl-term-outcome {
+  display: block;
+  flex: none;
+}
+
+.otl-term-outcome-ok {
+  color: var(--status-ok);
+}
+
+.otl-term-outcome-failed {
+  color: var(--status-error);
+}
+
+/* `tag`: the "N lines hidden" badge. */
+.otl-term-tag {
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  border-radius: var(--radius-xs);
+  background: var(--surface-raised);
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-caption-weight);
+  white-space: nowrap;
+}
+
+/* `BlockHeader`: the sticky bar at the top of the pane. */
+.otl-term-block-header {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  overflow: hidden;
+  white-space: nowrap;
+  background: var(--surface-header);
+  box-shadow: var(--shadow-sticky);
+  font-family: var(--font-ui);
+}
+
+.otl-term-sticky {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+}
+
+.otl-term-block-header-start {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* The command gives up its room before "N lines above" does (`shrink(reserved)`). */
+.otl-term-block-header-command {
+  flex: 0 1000 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-strong);
+  font-family: var(--font-mono);
+  font-size: var(--type-term-size);
+  line-height: var(--type-term-line-height);
+}
+
+.otl-term-block-header-lines-above {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.otl-term-block-header-end {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+
+/* `IconButton` (Small): idle in text-muted, under the pointer text-strong on surface-raised. */
+.otl-term-icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+}
+
+.otl-term-icon-button[data-hovered="true"] {
+  background: var(--surface-raised);
+  color: var(--text-strong);
+}
+
+.otl-term-scroll-mark {
+  position: absolute;
+  right: 0;
+  z-index: 1;
+  background: var(--scroll-mark);
+}
+
+.otl-term-scroll-mark-active {
+  background: var(--scroll-mark-active);
+}

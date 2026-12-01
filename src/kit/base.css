@@ -1,0 +1,35 @@
+/*
+ * Base of OTTY Lite: Kit Tokens, the kit fonts and the `.otl-root` wrapper
+ * that every Lite Kit view (the window, previews) is drawn inside.
+ */
+@import "../generated/tokens.css";
+@import "./fonts.css";
+
+/* components/mod.rs: `DISABLED_OPACITY`, what a disabled control fades to
+   (`faded` for colors, `icon_opacity` for svg icons). Not a Kit Token. */
+:root {
+  --disabled-opacity: 0.45;
+}
+
+.otl-root {
+  font-family: var(--font-ui);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line-height);
+  font-weight: var(--type-body-weight);
+  color: var(--text-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.otl-root,
+.otl-root *,
+.otl-root *::before,
+.otl-root *::after {
+  box-sizing: border-box;
+}
+
+.otl-root svg {
+  display: block;
+  flex: none;
+}

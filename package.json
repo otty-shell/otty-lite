@@ -1,0 +1,36 @@
+{
+  "name": "otty-lite",
+  "version": "0.1.0",
+  "description": "React copy of the OTTY UI kit, terminal widget and Scene player, for demos and prototypes.",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/otty-shell/otty-lite.git"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "files": [
+    "src"
+  ],
+  "exports": {
+    "./kit": "./src/kit/index.ts",
+    "./terminal": "./src/terminal/index.ts",
+    "./*": "./src/*"
+  },
+  "scripts": {
+    "check": "tsc -p .",
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "generate": "node scripts/generate.mjs",
+    "fonts": "node scripts/build-fonts.mjs"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "react": "^19.3.1",
+    "subset-font": "^2.9.0",
+    "typescript": "^6.0.3"
+  }
+}

@@ -1,0 +1,46 @@
+/*
+ * OTTY Lite fonts, served from the site itself (no Google Fonts).
+ * Family names match crates/ui/kit/src/fonts.rs (UI_FAMILY, MONO_FAMILY).
+ * The files are subset WOFF2 written by `npm run fonts`
+ * (scripts/build-fonts.mjs); OFL texts are kept beside them.
+ */
+
+@font-face {
+  font-family: "Noto Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/NotoSans/NotoSans-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Noto Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/NotoSans/NotoSans-Medium.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Noto Sans";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/NotoSans/NotoSans-SemiBold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrainsMono Nerd Font Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/JetBrains/JetBrainsMonoNerdFontMono-Regular.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrainsMono Nerd Font Mono";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/JetBrains/JetBrainsMonoNerdFontMono-Bold.woff2") format("woff2");
+}
